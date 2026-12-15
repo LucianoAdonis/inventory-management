@@ -1,0 +1,4 @@
+# Prose and generated or data files stay as authored
+*.md
+server/data/
+client/package-lock.json

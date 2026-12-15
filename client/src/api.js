@@ -1,11 +1,13 @@
 import axios from 'axios'
 
-const API_BASE_URL = 'http://localhost:8001/api'
+// Override with VITE_API_BASE_URL to point a second dev server at a second backend
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8001/api'
 
 export const api = {
   async getInventory(filters = {}) {
     const params = new URLSearchParams()
-    if (filters.warehouse && filters.warehouse !== 'all') params.append('warehouse', filters.warehouse)
+    if (filters.warehouse && filters.warehouse !== 'all')
+      params.append('warehouse', filters.warehouse)
     if (filters.category && filters.category !== 'all') params.append('category', filters.category)
 
     const response = await axios.get(`${API_BASE_URL}/inventory?${params.toString()}`)
@@ -19,7 +21,8 @@ export const api = {
 
   async getOrders(filters = {}) {
     const params = new URLSearchParams()
-    if (filters.warehouse && filters.warehouse !== 'all') params.append('warehouse', filters.warehouse)
+    if (filters.warehouse && filters.warehouse !== 'all')
+      params.append('warehouse', filters.warehouse)
     if (filters.category && filters.category !== 'all') params.append('category', filters.category)
     if (filters.status && filters.status !== 'all') params.append('status', filters.status)
     if (filters.month && filters.month !== 'all') params.append('month', filters.month)
@@ -45,7 +48,8 @@ export const api = {
 
   async getDashboardSummary(filters = {}) {
     const params = new URLSearchParams()
-    if (filters.warehouse && filters.warehouse !== 'all') params.append('warehouse', filters.warehouse)
+    if (filters.warehouse && filters.warehouse !== 'all')
+      params.append('warehouse', filters.warehouse)
     if (filters.category && filters.category !== 'all') params.append('category', filters.category)
     if (filters.status && filters.status !== 'all') params.append('status', filters.status)
     if (filters.month && filters.month !== 'all') params.append('month', filters.month)
@@ -121,7 +125,8 @@ export const api = {
 
   async getQuarterlyReports(filters = {}) {
     const params = new URLSearchParams()
-    if (filters.warehouse && filters.warehouse !== 'all') params.append('warehouse', filters.warehouse)
+    if (filters.warehouse && filters.warehouse !== 'all')
+      params.append('warehouse', filters.warehouse)
     if (filters.category && filters.category !== 'all') params.append('category', filters.category)
     if (filters.status && filters.status !== 'all') params.append('status', filters.status)
     if (filters.month && filters.month !== 'all') params.append('month', filters.month)
@@ -132,7 +137,8 @@ export const api = {
 
   async getMonthlyTrends(filters = {}) {
     const params = new URLSearchParams()
-    if (filters.warehouse && filters.warehouse !== 'all') params.append('warehouse', filters.warehouse)
+    if (filters.warehouse && filters.warehouse !== 'all')
+      params.append('warehouse', filters.warehouse)
     if (filters.category && filters.category !== 'all') params.append('category', filters.category)
     if (filters.status && filters.status !== 'all') params.append('status', filters.status)
     if (filters.month && filters.month !== 'all') params.append('month', filters.month)
@@ -140,4 +146,14 @@ export const api = {
     const response = await axios.get(`${API_BASE_URL}/reports/monthly-trends?${params.toString()}`)
     return response.data
   }
+}
+
+// Low-stock helper. Added with deliberately messy formatting to verify the prettier PostToolUse hook.
+export const getLowStockItems = async (filters = {}) => {
+  const items = await api.getInventory(filters)
+  return items
+    .filter((item) => item.quantity_on_hand <= item.reorder_point)
+    .sort((a, b) => {
+      return a.quantity_on_hand / a.reorder_point - b.quantity_on_hand / b.reorder_point
+    })
 }
