@@ -1,5 +1,5 @@
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'sidebar-collapsed': isCollapsed }">
     <div
       v-if="isSidebarOpen"
       class="sidebar-backdrop"
@@ -8,8 +8,11 @@
 
     <aside class="sidebar" :class="{ 'is-open': isSidebarOpen }">
       <div class="sidebar-brand">
-        <h1 class="brand-name">{{ t('nav.companyName') }}</h1>
-        <span class="brand-subtitle">{{ t('nav.subtitle') }}</span>
+        <div class="brand-mark" aria-hidden="true">{{ brandMonogram }}</div>
+        <div class="brand-text">
+          <h1 class="brand-name">{{ t('nav.companyName') }}</h1>
+          <span class="brand-subtitle">{{ t('nav.subtitle') }}</span>
+        </div>
       </div>
 
       <nav class="sidebar-nav" aria-label="Main">
@@ -18,6 +21,10 @@
           class="nav-link"
           :class="{ active: $route.path === '/' }"
           :aria-current="$route.path === '/' ? 'page' : null"
+          @mouseenter="showTooltip($event, t('nav.overview'))"
+          @mouseleave="hideTooltip"
+          @focus="showTooltip($event, t('nav.overview'))"
+          @blur="hideTooltip"
         >
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="8" height="8" rx="1.5" />
@@ -25,21 +32,27 @@
             <rect x="13" y="13" width="8" height="8" rx="1.5" />
             <rect x="3" y="13" width="8" height="8" rx="1.5" />
           </svg>
-          <span>{{ t('nav.overview') }}</span>
+          <span class="nav-label">{{ t('nav.overview') }}</span>
         </router-link>
+
+        <span class="nav-heading"><span class="nav-heading-text">{{ t('nav.sections.operations') }}</span></span>
 
         <router-link
           to="/inventory"
           class="nav-link"
           :class="{ active: $route.path === '/inventory' }"
           :aria-current="$route.path === '/inventory' ? 'page' : null"
+          @mouseenter="showTooltip($event, t('nav.inventory'))"
+          @mouseleave="hideTooltip"
+          @focus="showTooltip($event, t('nav.inventory'))"
+          @blur="hideTooltip"
         >
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3.5 7.5 12 3.5l8.5 4L12 11.5l-8.5-4Z" />
             <path d="M3.5 7.5v9l8.5 4 8.5-4v-9" />
             <path d="M12 11.5V20.5" />
           </svg>
-          <span>{{ t('nav.inventory') }}</span>
+          <span class="nav-label">{{ t('nav.inventory') }}</span>
         </router-link>
 
         <router-link
@@ -47,41 +60,17 @@
           class="nav-link"
           :class="{ active: $route.path === '/orders' }"
           :aria-current="$route.path === '/orders' ? 'page' : null"
+          @mouseenter="showTooltip($event, t('nav.orders'))"
+          @mouseleave="hideTooltip"
+          @focus="showTooltip($event, t('nav.orders'))"
+          @blur="hideTooltip"
         >
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <rect x="5" y="3.5" width="14" height="17" rx="2" />
             <path d="M9 3.5h6v3H9z" />
             <path d="M8.5 11h7M8.5 15h7" />
           </svg>
-          <span>{{ t('nav.orders') }}</span>
-        </router-link>
-
-        <router-link
-          to="/spending"
-          class="nav-link"
-          :class="{ active: $route.path === '/spending' }"
-          :aria-current="$route.path === '/spending' ? 'page' : null"
-        >
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 20V11" />
-            <path d="M10 20V6" />
-            <path d="M16 20v-7" />
-            <path d="M20 20V4" />
-          </svg>
-          <span>{{ t('nav.finance') }}</span>
-        </router-link>
-
-        <router-link
-          to="/demand"
-          class="nav-link"
-          :class="{ active: $route.path === '/demand' }"
-          :aria-current="$route.path === '/demand' ? 'page' : null"
-        >
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3.5 16.5 9 11l4 4 7.5-8.5" />
-            <path d="M15 6.5h5.5V12" />
-          </svg>
-          <span>{{ t('nav.demandForecast') }}</span>
+          <span class="nav-label">{{ t('nav.orders') }}</span>
         </router-link>
 
         <router-link
@@ -89,6 +78,10 @@
           class="nav-link"
           :class="{ active: $route.path === '/restocking' }"
           :aria-current="$route.path === '/restocking' ? 'page' : null"
+          @mouseenter="showTooltip($event, t('nav.restocking'))"
+          @mouseleave="hideTooltip"
+          @focus="showTooltip($event, t('nav.restocking'))"
+          @blur="hideTooltip"
         >
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.6" />
@@ -96,7 +89,65 @@
             <path d="M4 13a8 8 0 0 0 13.7 4.7L20 15.4" />
             <path d="M20 20v-5h-5" />
           </svg>
-          <span>{{ t('nav.restocking') }}</span>
+          <span class="nav-label">{{ t('nav.restocking') }}</span>
+        </router-link>
+
+        <router-link
+          to="/backlog"
+          class="nav-link"
+          :class="{ active: $route.path === '/backlog' }"
+          :aria-current="$route.path === '/backlog' ? 'page' : null"
+          @mouseenter="showTooltip($event, t('nav.backlog'))"
+          @mouseleave="hideTooltip"
+          @focus="showTooltip($event, t('nav.backlog'))"
+          @blur="hideTooltip"
+        >
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="4.5" rx="1" />
+            <rect x="4" y="10.75" width="16" height="4.5" rx="1" />
+            <rect x="4" y="17.5" width="10" height="2.5" rx="1" />
+          </svg>
+          <span class="nav-label">{{ t('nav.backlog') }}</span>
+        </router-link>
+
+        <span class="nav-heading"><span class="nav-heading-text">{{ t('nav.sections.planning') }}</span></span>
+
+        <router-link
+          to="/demand"
+          class="nav-link"
+          :class="{ active: $route.path === '/demand' }"
+          :aria-current="$route.path === '/demand' ? 'page' : null"
+          @mouseenter="showTooltip($event, t('nav.demandForecast'))"
+          @mouseleave="hideTooltip"
+          @focus="showTooltip($event, t('nav.demandForecast'))"
+          @blur="hideTooltip"
+        >
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.5 16.5 9 11l4 4 7.5-8.5" />
+            <path d="M15 6.5h5.5V12" />
+          </svg>
+          <span class="nav-label">{{ t('nav.demandForecast') }}</span>
+        </router-link>
+
+        <span class="nav-heading"><span class="nav-heading-text">{{ t('nav.sections.finance') }}</span></span>
+
+        <router-link
+          to="/spending"
+          class="nav-link"
+          :class="{ active: $route.path === '/spending' }"
+          :aria-current="$route.path === '/spending' ? 'page' : null"
+          @mouseenter="showTooltip($event, t('nav.finance'))"
+          @mouseleave="hideTooltip"
+          @focus="showTooltip($event, t('nav.finance'))"
+          @blur="hideTooltip"
+        >
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20V11" />
+            <path d="M10 20V6" />
+            <path d="M16 20v-7" />
+            <path d="M20 20V4" />
+          </svg>
+          <span class="nav-label">{{ t('nav.finance') }}</span>
         </router-link>
 
         <router-link
@@ -104,14 +155,35 @@
           class="nav-link"
           :class="{ active: $route.path === '/reports' }"
           :aria-current="$route.path === '/reports' ? 'page' : null"
+          @mouseenter="showTooltip($event, t('nav.reports'))"
+          @mouseleave="hideTooltip"
+          @focus="showTooltip($event, t('nav.reports'))"
+          @blur="hideTooltip"
         >
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M7 3.5h6.5L19 9v11.5H7Z" />
             <path d="M13.5 3.5V9H19" />
             <path d="M9.5 13h5M9.5 16.5h5" />
           </svg>
-          <span>{{ t('nav.reports') }}</span>
+          <span class="nav-label">{{ t('nav.reports') }}</span>
         </router-link>
+
+        <button
+          type="button"
+          class="sidebar-collapse-toggle"
+          :aria-label="isCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
+          :aria-expanded="!isCollapsed"
+          @click="toggleCollapsed"
+          @mouseenter="showTooltip($event, isCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar'))"
+          @mouseleave="hideTooltip"
+          @focus="showTooltip($event, isCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar'))"
+          @blur="hideTooltip"
+        >
+          <svg class="nav-icon collapse-icon" :class="{ 'is-collapsed': isCollapsed }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 5 9 12l6 7" />
+          </svg>
+          <span class="nav-label">{{ isCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar') }}</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -216,6 +288,15 @@
       @delete-task="deleteTask"
       @toggle-task="toggleTask"
     />
+
+    <div
+      v-if="tooltip.visible"
+      class="nav-tooltip"
+      role="tooltip"
+      :style="{ top: tooltip.top + 'px', left: tooltip.left + 'px' }"
+    >
+      {{ tooltip.text }}
+    </div>
   </div>
 </template>
 
@@ -226,6 +307,7 @@ import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
 import { useTheme } from './composables/useTheme'
+import { useSidebar } from './composables/useSidebar'
 import FilterBar from './components/FilterBar.vue'
 import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
@@ -245,6 +327,7 @@ export default {
     const { currentUser } = useAuth()
     const { t } = useI18n()
     const { preference, setPreference } = useTheme()
+    const { isCollapsed, toggleCollapsed } = useSidebar()
     const route = useRoute()
 
     const showProfileDetails = ref(false)
@@ -265,11 +348,84 @@ export default {
       menuButtonRef.value?.focus()
     }
 
+    // Tracks whether the viewport currently matches the desktop breakpoint
+    // (>=1024px) at which the sidebar can collapse to an icon rail. The
+    // mobile drawer always renders expanded regardless of `isCollapsed`, so
+    // this gates both the nav-link tooltips below and is combined with
+    // `isCollapsed` anywhere JS needs to know "is the rail actually narrow
+    // right now" (CSS handles the equivalent gating via a min-width query).
+    const desktopQuery = typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(min-width: 1024px)')
+      : null
+    const isDesktopViewport = ref(desktopQuery ? desktopQuery.matches : true)
+    const updateIsDesktopViewport = (event) => {
+      isDesktopViewport.value = event.matches
+    }
+
+    const isRailCollapsed = computed(() => isCollapsed.value && isDesktopViewport.value)
+
+    // Checks whether a keydown originated inside a text input so the "["
+    // shortcut below doesn't fire while the user is typing (e.g. a "["
+    // character in a search box or task title).
+    const isTypingTarget = (target) => {
+      if (!target) return false
+      const tag = target.tagName
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
+    }
+
     const handleKeydown = (event) => {
       if (event.key === 'Escape' && isSidebarOpen.value) {
         closeSidebar()
+        return
+      }
+
+      if (event.key === '[' && !event.metaKey && !event.ctrlKey && !event.altKey && !isTypingTarget(event.target)) {
+        event.preventDefault()
+        toggleCollapsed()
       }
     }
+
+    // Single shared tooltip for collapsed-rail nav links/buttons, positioned
+    // via `position: fixed` + a measured bounding rect rather than CSS
+    // `position: absolute` + `left: 100%`. The nav list (`.sidebar-nav`) has
+    // `overflow-y: auto` for small viewports, and per the CSS overflow spec
+    // that forces the computed value of `overflow-x` to `auto` as well (you
+    // cannot have one axis `visible` and the other non-`visible`), so an
+    // absolutely-positioned tooltip popping out to the right would get
+    // clipped at the sidebar's edge. `position: fixed` escapes that
+    // ancestor's clipping (none of the ancestors use transform/filter, so
+    // the containing block is the viewport), which keeps the tooltip fully
+    // visible in the main content area.
+    const tooltip = ref({ visible: false, text: '', top: 0, left: 0 })
+
+    const showTooltip = (event, text) => {
+      if (!isRailCollapsed.value) return
+      const rect = event.currentTarget.getBoundingClientRect()
+      tooltip.value = {
+        visible: true,
+        text,
+        top: rect.top + rect.height / 2,
+        left: rect.right + 8
+      }
+    }
+
+    const hideTooltip = () => {
+      tooltip.value.visible = false
+    }
+
+    // Compact 1-2 letter mark shown in the brand slot when the rail is
+    // collapsed, derived from the (possibly translated) company name so it
+    // stays correct if the name ever changes per locale.
+    const brandMonogram = computed(() => {
+      const initials = t('nav.companyName')
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word) => word[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+      return initials || 'CC'
+    })
 
     watch(
       () => route.path,
@@ -346,16 +502,38 @@ export default {
     onMounted(() => {
       loadTasks()
       window.addEventListener('keydown', handleKeydown)
+      if (desktopQuery) {
+        // addEventListener is the modern API; addListener is the Safari <14
+        // fallback (same pattern as the system-theme listener in useTheme.js).
+        if (desktopQuery.addEventListener) {
+          desktopQuery.addEventListener('change', updateIsDesktopViewport)
+        } else if (desktopQuery.addListener) {
+          desktopQuery.addListener(updateIsDesktopViewport)
+        }
+      }
     })
 
     onUnmounted(() => {
       window.removeEventListener('keydown', handleKeydown)
+      if (desktopQuery) {
+        if (desktopQuery.removeEventListener) {
+          desktopQuery.removeEventListener('change', updateIsDesktopViewport)
+        } else if (desktopQuery.removeListener) {
+          desktopQuery.removeListener(updateIsDesktopViewport)
+        }
+      }
     })
 
     return {
       t,
       preference,
       setPreference,
+      isCollapsed,
+      toggleCollapsed,
+      tooltip,
+      showTooltip,
+      hideTooltip,
+      brandMonogram,
       showProfileDetails,
       showTasks,
       tasks,
@@ -633,6 +811,11 @@ select:hover {
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
   min-height: 100vh;
+  /* Animates the rail width change (see --sidebar-width overrides in the
+     collapsed media query below). Disabled under reduced-motion further
+     down, and irrelevant on mobile since the collapsed override only
+     applies at >=1024px. */
+  transition: grid-template-columns 200ms ease;
 }
 
 .sidebar-backdrop {
@@ -654,6 +837,31 @@ select:hover {
 .sidebar-brand {
   padding: var(--space-6);
   display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Compact monogram shown instead of the full name when the rail is
+   collapsed (see .brand-mark sizing in the collapsed media query -- it
+   stays in the DOM at full size here so it doesn't need to resize). */
+.brand-mark {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--sidebar-active);
+  color: var(--sidebar-text-active);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.brand-text {
+  min-width: 0;
+  display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
@@ -663,12 +871,14 @@ select:hover {
   font-weight: 600;
   color: var(--sidebar-text-active);
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .brand-subtitle {
   font-size: 12px;
   font-weight: 400;
   color: var(--sidebar-text);
+  white-space: nowrap;
 }
 
 .sidebar-nav {
@@ -721,6 +931,82 @@ select:hover {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
+}
+
+/* Icon flips to point the opposite direction once collapsed (see
+   .is-collapsed in the markup, toggled by `isCollapsed`). */
+.collapse-icon {
+  transition: transform 0.15s ease;
+}
+
+.collapse-icon.is-collapsed {
+  transform: rotate(180deg);
+}
+
+.nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Section group labels between nav links (Operations/Planning/Finance).
+   Collapse to a thin separator line -- see collapsed-rail overrides below. */
+.nav-heading {
+  display: block;
+  padding: var(--space-3) var(--space-3) var(--space-1);
+}
+
+.nav-heading-text {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sidebar-text);
+  opacity: 0.65;
+}
+
+/* The collapse/expand toggle sits at the bottom of the nav list, styled
+   like a nav-link so it reads as part of the same control group. */
+.sidebar-collapse-toggle {
+  margin-top: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--sidebar-text);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-collapse-toggle:hover {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-text-active);
+}
+
+/* Fixed-position tooltip for collapsed-rail nav links/buttons -- see the
+   `showTooltip`/`hideTooltip` comment in App.vue's script for why this
+   can't be `position: absolute` inside `.sidebar-nav`. */
+.nav-tooltip {
+  position: fixed;
+  transform: translateY(-50%);
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-raised);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 300;
 }
 
 .sidebar-footer {
@@ -877,6 +1163,112 @@ select:hover {
 @media (prefers-reduced-motion: reduce) {
   .sidebar {
     transition: none;
+  }
+
+  .app-shell {
+    transition: none;
+  }
+
+  .collapse-icon {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Collapsible desktop sidebar (icon rail). Everything here is scoped to
+   >=1024px so the mobile/tablet off-canvas drawer below always renders the
+   full expanded layout regardless of the persisted `isCollapsed` state.
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .app-shell.sidebar-collapsed {
+    --sidebar-width: 72px;
+  }
+
+  /* Visually-hidden (not display:none) so every collapsed control keeps its
+     accessible name -- screen readers still announce the label text even
+     though sighted users only see the icon + tooltip. */
+  .app-shell.sidebar-collapsed .nav-label,
+  .app-shell.sidebar-collapsed .brand-text,
+  .app-shell.sidebar-collapsed .nav-heading-text,
+  .app-shell.sidebar-collapsed .theme-text,
+  .app-shell.sidebar-collapsed .language-label,
+  .app-shell.sidebar-collapsed .profile-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-brand {
+    padding: var(--space-4) var(--space-3);
+    justify-content: center;
+  }
+
+  .app-shell.sidebar-collapsed .nav-link,
+  .app-shell.sidebar-collapsed .sidebar-collapse-toggle {
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+  }
+
+  /* Section headings collapse to a thin centered separator line instead of
+     uppercase text. */
+  .app-shell.sidebar-collapsed .nav-heading {
+    display: flex;
+    justify-content: center;
+    padding: var(--space-3) 0 var(--space-2);
+  }
+
+  .app-shell.sidebar-collapsed .nav-heading::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--sidebar-border);
+  }
+
+  /* Theme toggle: stack the three options vertically so each one reads as
+     a single centered icon button instead of a cramped 3-up row. */
+  .app-shell.sidebar-collapsed .theme-toggle {
+    flex-direction: column;
+  }
+
+  .app-shell.sidebar-collapsed .theme-option {
+    flex-direction: row;
+    justify-content: center;
+    padding: var(--space-2);
+  }
+
+  /* Language switcher / profile menu: icon-only trigger buttons. The
+     chevron is purely decorative (its rotation conveys open/closed state
+     visually only) so it's fully removed rather than visually hidden. */
+  .app-shell.sidebar-collapsed .language-button,
+  .app-shell.sidebar-collapsed .profile-button {
+    justify-content: center;
+    gap: 0;
+    padding: var(--space-2);
+  }
+
+  .app-shell.sidebar-collapsed .language-button .chevron,
+  .app-shell.sidebar-collapsed .profile-button .chevron {
+    display: none;
+  }
+
+  /* Their dropdowns normally open upward anchored to the left edge of a
+     248px-wide trigger. On the 72px rail that would overlap the icon
+     itself, so pop them out to the right instead, vertically centered on
+     the trigger. Neither .sidebar-footer nor .sidebar constrains overflow,
+     so this isn't clipped. */
+  .app-shell.sidebar-collapsed .dropdown-menu {
+    bottom: auto;
+    top: 50%;
+    left: 100%;
+    margin-left: var(--space-2);
+    transform: translateY(-50%);
   }
 }
 

@@ -7,11 +7,19 @@ export default {
     finance: '財務',
     demandForecast: '需要予測',
     restocking: '補充発注',
+    backlog: 'バックログ',
     reports: 'レポート',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム',
     openMenu: 'ナビゲーションメニューを開く',
-    closeMenu: 'ナビゲーションメニューを閉じる'
+    closeMenu: 'ナビゲーションメニューを閉じる',
+    collapseSidebar: 'サイドバーを折りたたむ',
+    expandSidebar: 'サイドバーを展開する',
+    sections: {
+      operations: '業務',
+      planning: '計画',
+      finance: '財務'
+    }
   },
 
   // Dashboard
