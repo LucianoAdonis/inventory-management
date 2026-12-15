@@ -1,8 +1,8 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Optional
-from pydantic import BaseModel, Field
+from typing import Annotated, List, Literal, Optional
+from pydantic import BaseModel, Field, StringConstraints
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -163,6 +163,34 @@ class RestockOrder(BaseModel):
     lead_time_days: int
     expected_delivery: str
 
+class QuarterlyReport(BaseModel):
+    quarter: str
+    total_orders: int
+    total_revenue: float
+    delivered_orders: int
+    avg_order_value: float
+    fulfillment_rate: float
+
+class MonthlyTrend(BaseModel):
+    month: str
+    order_count: int
+    revenue: float
+    delivered_count: int
+
+# Task fields use camelCase (dueDate) because that is the shape the existing
+# frontend (TasksModal.vue and the mock tasks in useAuth.js) already reads
+class Task(BaseModel):
+    id: str
+    title: str
+    priority: Literal['high', 'medium', 'low']
+    dueDate: str
+    status: Literal['pending', 'completed']
+
+class CreateTaskRequest(BaseModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+    priority: Literal['high', 'medium', 'low'] = 'medium'
+    dueDate: date
+
 # Supplier lead times by item category, in days
 LEAD_TIME_DAYS = {
     'Actuators': 10,
@@ -177,6 +205,13 @@ DEFAULT_LEAD_TIME_DAYS = 14
 # so they don't change existing order, dashboard, or report totals
 restock_orders: list = []
 restock_order_counter = 0
+
+# User-created tasks also live in memory only and reset when the server restarts.
+# Ids are strings ("TASK-1") so they can never collide with the numeric ids of the
+# mock tasks the frontend merges in from the signed-in user's profile (App.vue
+# decides whether to call the API by looking a task id up in that mock list).
+tasks: list = []
+task_counter = 0
 
 def build_restock_candidates() -> list:
     """Rank forecast items by unmet demand (forecast minus stock on hand), largest first"""
@@ -311,82 +346,122 @@ def get_recent_transactions():
     """Get recent transactions"""
     return recent_transactions
 
-@app.get("/api/reports/quarterly")
-def get_quarterly_reports():
-    """Get quarterly performance reports"""
-    # Calculate quarterly statistics from orders
+def parse_order_date(order_date: Optional[str]) -> Optional[datetime]:
+    """Parse an ISO order date ("2025-01-02T10:57:00"); None when missing or malformed"""
+    if not order_date:
+        return None
+    try:
+        return datetime.fromisoformat(order_date)
+    except ValueError:
+        return None
+
+def filter_report_orders(warehouse: Optional[str], category: Optional[str],
+                         status: Optional[str], month: Optional[str]) -> list:
+    """Apply the global filter bar to orders exactly the way /api/orders does"""
+    return filter_by_month(apply_filters(orders, warehouse, category, status), month)
+
+@app.get("/api/reports/quarterly", response_model=List[QuarterlyReport])
+def get_quarterly_reports(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get quarterly performance reports with optional filtering"""
+    # Bucket by (year, quarter number) derived from the parsed date, so any year
+    # works (the old code only knew 2025) and the tuple keys sort chronologically
     quarters = {}
-
-    for order in orders:
-        order_date = order.get('order_date', '')
-        # Determine quarter
-        if '2025-01' in order_date or '2025-02' in order_date or '2025-03' in order_date:
-            quarter = 'Q1-2025'
-        elif '2025-04' in order_date or '2025-05' in order_date or '2025-06' in order_date:
-            quarter = 'Q2-2025'
-        elif '2025-07' in order_date or '2025-08' in order_date or '2025-09' in order_date:
-            quarter = 'Q3-2025'
-        elif '2025-10' in order_date or '2025-11' in order_date or '2025-12' in order_date:
-            quarter = 'Q4-2025'
-        else:
-            continue
-
-        if quarter not in quarters:
-            quarters[quarter] = {
-                'quarter': quarter,
-                'total_orders': 0,
-                'total_revenue': 0,
-                'delivered_orders': 0,
-                'avg_order_value': 0
-            }
-
-        quarters[quarter]['total_orders'] += 1
-        quarters[quarter]['total_revenue'] += order.get('total_value', 0)
+    for order in filter_report_orders(warehouse, category, status, month):
+        parsed = parse_order_date(order.get('order_date'))
+        if parsed is None:
+            continue  # an order without a usable date can't be placed in a quarter
+        key = (parsed.year, (parsed.month - 1) // 3 + 1)
+        bucket = quarters.setdefault(key, {'total_orders': 0, 'total_revenue': 0.0, 'delivered_orders': 0})
+        bucket['total_orders'] += 1
+        bucket['total_revenue'] += order.get('total_value', 0)
         if order.get('status') == 'Delivered':
-            quarters[quarter]['delivered_orders'] += 1
+            bucket['delivered_orders'] += 1
 
-    # Calculate averages and fulfillment rate
     result = []
-    for q, data in quarters.items():
-        if data['total_orders'] > 0:
-            data['avg_order_value'] = round(data['total_revenue'] / data['total_orders'], 2)
-            data['fulfillment_rate'] = round((data['delivered_orders'] / data['total_orders']) * 100, 1)
-        result.append(data)
-
-    # Sort by quarter
-    result.sort(key=lambda x: x['quarter'])
+    for year, quarter_number in sorted(quarters):
+        bucket = quarters[(year, quarter_number)]
+        total_orders = bucket['total_orders']
+        result.append({
+            'quarter': f"Q{quarter_number}-{year}",
+            'total_orders': total_orders,
+            # Round here so float noise like 7551977.410000001 never reaches the client
+            'total_revenue': round(bucket['total_revenue'], 2),
+            'delivered_orders': bucket['delivered_orders'],
+            'avg_order_value': round(bucket['total_revenue'] / total_orders, 2),
+            'fulfillment_rate': round(bucket['delivered_orders'] / total_orders * 100, 1),
+        })
     return result
 
-@app.get("/api/reports/monthly-trends")
-def get_monthly_trends():
-    """Get month-over-month trends"""
+@app.get("/api/reports/monthly-trends", response_model=List[MonthlyTrend])
+def get_monthly_trends(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get month-over-month trends with optional filtering"""
     months = {}
-
-    for order in orders:
-        order_date = order.get('order_date', '')
-        if not order_date:
+    for order in filter_report_orders(warehouse, category, status, month):
+        parsed = parse_order_date(order.get('order_date'))
+        if parsed is None:
             continue
-
-        # Extract month (format: YYYY-MM-DD)
-        month = order_date[:7]  # Gets YYYY-MM
-
-        if month not in months:
-            months[month] = {
-                'month': month,
-                'order_count': 0,
-                'revenue': 0,
-                'delivered_count': 0
-            }
-
-        months[month]['order_count'] += 1
-        months[month]['revenue'] += order.get('total_value', 0)
+        key = f"{parsed.year:04d}-{parsed.month:02d}"
+        bucket = months.setdefault(key, {'month': key, 'order_count': 0, 'revenue': 0.0, 'delivered_count': 0})
+        bucket['order_count'] += 1
+        bucket['revenue'] += order.get('total_value', 0)
         if order.get('status') == 'Delivered':
-            months[month]['delivered_count'] += 1
+            bucket['delivered_count'] += 1
 
-    # Convert to list and sort
-    result = list(months.values())
-    result.sort(key=lambda x: x['month'])
+    result = sorted(months.values(), key=lambda m: m['month'])
+    for bucket in result:
+        bucket['revenue'] = round(bucket['revenue'], 2)
     return result
+
+def find_task(task_id: str) -> dict:
+    """Look up a user-created task or raise 404"""
+    task = next((t for t in tasks if t['id'] == task_id), None)
+    if task is None:
+        raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+    return task
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """Get user-created tasks, newest first (the UI also prepends new tasks)"""
+    return list(reversed(tasks))
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    """Create a task; new tasks always start as pending"""
+    global task_counter
+    task_counter += 1
+    task = {
+        'id': f"TASK-{task_counter}",
+        'title': request.title,
+        'priority': request.priority,
+        'dueDate': request.dueDate.isoformat(),
+        'status': 'pending',
+    }
+    tasks.append(task)
+    return task
+
+@app.delete("/api/tasks/{task_id}", response_model=Task)
+def delete_task(task_id: str):
+    """Delete a task and return what was removed"""
+    task = find_task(task_id)
+    tasks.remove(task)
+    return task
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Flip a task between pending and completed (the UI sends no request body)"""
+    task = find_task(task_id)
+    task['status'] = 'completed' if task['status'] == 'pending' else 'pending'
+    return task
 
 @app.get("/api/restocking/candidates", response_model=List[RestockCandidate])
 def get_restock_candidates():

@@ -237,6 +237,61 @@ export default {
     empty: '現在補充候補はありません。現在の在庫で予測需要をカバーできています。'
   },
 
+  // Reports
+  reports: {
+    title: 'パフォーマンスレポート',
+    subtitle: '四半期の実績指標と月次推移を確認',
+    quarterlyPerformance: '四半期実績',
+    monthlyRevenueTrend: '月別収益推移',
+    monthOverMonthAnalysis: '前月比分析',
+    table: {
+      quarter: '四半期',
+      totalOrders: '総注文数',
+      totalRevenue: '総収益',
+      avgOrderValue: '平均注文額',
+      fulfillmentRate: '履行率',
+      month: '月',
+      orders: '注文数',
+      revenue: '収益',
+      change: '変化',
+      growthRate: '成長率'
+    },
+    stats: {
+      totalRevenueYTD: '総収益（年初来）',
+      avgMonthlyRevenue: '月平均収益',
+      totalOrdersYTD: '総注文数（年初来）',
+      bestQuarter: '最高実績四半期'
+    },
+    notAvailable: '該当なし',
+    noData: '選択したフィルターのレポートデータがありません',
+    loadError: 'レポートの読み込みに失敗しました'
+  },
+
+  // Backlog
+  backlog: {
+    title: 'バックログ管理',
+    description: '在庫不足の追跡と解消',
+    highPriority: '優先度高',
+    mediumPriority: '優先度中',
+    lowPriority: '優先度低',
+    totalItems: '総バックログ件数',
+    itemsTitle: 'バックログ品目',
+    noBacklog: 'バックログ品目なし - すべての注文を履行できます！',
+    table: {
+      orderId: '注文ID',
+      sku: 'SKU',
+      itemName: '品目名',
+      quantityNeeded: '必要数量',
+      quantityAvailable: '在庫数量',
+      shortage: '不足',
+      daysDelayed: '遅延日数',
+      priority: '優先度'
+    },
+    unitsShort: '単位不足',
+    days: '日',
+    loadError: 'バックログの読み込みに失敗しました'
+  },
+
   // Filters
   filters: {
     timePeriod: '期間',
