@@ -6,8 +6,12 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
+    reports: 'Reports',
     companyName: 'Catalyst Components',
-    subtitle: 'Inventory Management System'
+    subtitle: 'Inventory Management System',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu'
   },
 
   // Dashboard
@@ -112,6 +116,8 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrders: 'Submitted Orders',
+    noSubmittedOrders: 'No submitted restocking orders yet.',
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -124,6 +130,7 @@ export default {
       value: 'Value',
       totalValue: 'Total Value',
       status: 'Status',
+      leadTime: 'Lead Time',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
     }
@@ -188,6 +195,48 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Review forecasted shortages and submit a restocking order within budget',
+    filtersNote: "Recommendations cover all warehouses and categories; the filters above don't apply here.",
+    budget: 'Restocking Budget',
+    budgetSliderLabel: 'Restocking budget',
+    stats: {
+      budget: 'Budget',
+      selectedTotal: 'Selected Total',
+      remaining: 'Remaining',
+      itemsSelected: 'Items Selected'
+    },
+    overBudgetWarning: 'Selected items exceed the available budget. Remove an item or increase the budget to place this order.',
+    candidatesTitle: 'Restock Candidates',
+    selectAll: 'Select all candidates',
+    summaryLine: '{count} items · {selected} of {budget} budget',
+    resetToRecommendation: 'Reset to recommendation',
+    table: {
+      sku: 'SKU',
+      item: 'Item',
+      category: 'Category',
+      stock: 'Stock',
+      forecast: 'Forecast',
+      orderQty: 'Order Qty',
+      unitCost: 'Unit Cost',
+      lineCost: 'Line Cost',
+      leadTime: 'Lead Time'
+    },
+    leadTimeDays: '{count} days',
+    recommended: 'Recommended',
+    selectItem: 'Select {name}',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    genericError: 'Failed to place order. Please try again.',
+    orderPlaced: 'Order {orderNumber} placed successfully',
+    orderTotal: 'Total: {total}',
+    expectedDelivery: 'Expected delivery: {date}',
+    viewInOrders: 'View in Orders',
+    empty: 'No restocking candidates right now - forecasted demand is covered by current stock.'
+  },
+
   // Filters
   filters: {
     timePeriod: 'Time Period',
@@ -204,6 +253,7 @@ export default {
     shipped: 'Shipped',
     processing: 'Processing',
     backordered: 'Backordered',
+    submitted: 'Submitted',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
     adequate: 'Adequate'
@@ -309,6 +359,14 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Theme toggle
+  theme: {
+    label: 'Theme',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'System'
   },
 
   // Common

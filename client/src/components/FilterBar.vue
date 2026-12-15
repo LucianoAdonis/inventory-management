@@ -102,28 +102,24 @@ export default {
 
 <style scoped>
 .filters-bar {
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-  padding: 0.75rem 0;
-  position: sticky;
-  top: 70px;
-  z-index: 90;
+  width: 100%;
 }
 
 .filters-container {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 2rem;
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .filters-grid {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
   flex: 1;
+  min-width: 0;
 }
 
 .filter-group {
@@ -135,17 +131,30 @@ export default {
 .filter-group label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-muted);
   white-space: nowrap;
 }
 
+/*
+ * Custom chevron: appearance:none removes the native arrow (which collided
+ * with the border and sat at an inconsistent inset from the text), and
+ * --select-chevron (defined in App.vue, swapped per theme) is positioned at
+ * the same 12px inset as the left text padding. padding-right is widened so
+ * long option text never runs under the icon.
+ */
 .filter-select {
-  padding: 0.4rem 0.75rem;
-  border: 1px solid #cbd5e1;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0.4rem 36px 0.4rem 12px;
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   font-size: 0.813rem;
-  color: #0f172a;
-  background: white;
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
   cursor: pointer;
   transition: all 0.2s;
   font-weight: 500;
@@ -153,13 +162,13 @@ export default {
 }
 
 .filter-select:hover {
-  border-color: #94a3b8;
+  border-color: var(--color-muted);
 }
 
 .filter-select:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--color-info);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .reset-filters-btn {
@@ -167,19 +176,19 @@ export default {
   align-items: center;
   justify-content: center;
   padding: 0.4rem;
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
-  color: #64748b;
+  color: var(--color-muted);
   cursor: pointer;
   transition: all 0.2s;
   flex-shrink: 0;
 }
 
 .reset-filters-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #0f172a;
+  background: var(--color-surface-muted);
+  border-color: var(--color-border-strong);
+  color: var(--color-ink);
 }
 
 .reset-filters-btn:disabled {
@@ -190,5 +199,53 @@ export default {
 .reset-filters-btn svg {
   width: 18px;
   height: 18px;
+}
+
+/*
+ * Mobile only: the sticky header previously stacked 4 full-width filter rows
+ * (~185px tall). Lay the 4 filter groups out as a 2x2 grid instead, each
+ * with its label above a compact 32px select, to bring the header down to
+ * roughly 110px. Desktop layout/logic above is untouched.
+ */
+@media (max-width: 640px) {
+  .filters-container {
+    /* Reset button is absolutely positioned (below) so it doesn't take its own row */
+    position: relative;
+    padding-right: var(--space-8);
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    width: 100%;
+  }
+
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .filter-group label {
+    font-size: 12px;
+  }
+
+  .filter-select {
+    height: 32px;
+    width: 100%;
+    min-width: 0;
+    /* Keep the 12px left inset and the 36px right gutter for the chevron;
+       only the vertical padding collapses to fit the 32px compact height. */
+    padding: 0 36px 0 var(--space-2);
+    background-position: right var(--space-2) center;
+  }
+
+  .reset-filters-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
 }
 </style>

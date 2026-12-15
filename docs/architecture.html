@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory Inventory Management - Architecture</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --yellow: #ca8a04;
+    --yellow-bg: #fefce8;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+    font-size: 15px;
+  }
+  header {
+    background: var(--ink);
+    color: #fff;
+    padding: 40px 0 32px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  header h1 { margin: 0 0 6px; font-size: 28px; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 0; color: #cbd5e1; max-width: 760px; }
+  nav { margin-top: 20px; display: flex; gap: 18px; flex-wrap: wrap; }
+  nav a { color: #94a3b8; text-decoration: none; font-size: 13px; font-weight: 500; }
+  nav a:hover { color: #fff; }
+  main { padding: 32px 0 64px; }
+  section { margin-bottom: 40px; }
+  h2 {
+    font-size: 19px; font-weight: 650; margin: 0 0 4px;
+  }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px;
+  }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .stat .n { font-size: 24px; font-weight: 650; }
+  .stat .l { color: var(--muted); font-size: 13px; }
+
+  /* Architecture diagram */
+  .arch { display: grid; grid-template-columns: 1fr 56px 1fr 56px 1fr; align-items: stretch; }
+  .tier { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--bg); }
+  .tier h3 { margin: 0 0 2px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .tier .meta { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  .tier.fe h3 { color: var(--green); }
+  .tier.be h3 { color: var(--blue); }
+  .tier.data h3 { color: var(--yellow); }
+  .box {
+    background: #fff; border: 1px solid var(--line); border-radius: 7px;
+    padding: 8px 10px; margin-bottom: 8px; font-size: 13px;
+  }
+  .box b { display: block; font-size: 13px; }
+  .box span { color: var(--muted); font-size: 12px; }
+  .box code { font-size: 12px; }
+  .conn { display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--muted); font-size: 11px; text-align: center; }
+  .conn svg { width: 44px; height: 20px; }
+
+  /* Data flow */
+  .flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; counter-reset: step; }
+  .step {
+    background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 14px;
+    position: relative; counter-increment: step;
+  }
+  .step::before {
+    content: counter(step);
+    display: inline-flex; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ink); color: #fff; font-size: 12px; font-weight: 600;
+    align-items: center; justify-content: center; margin-bottom: 8px;
+  }
+  .step b { display: block; font-size: 13px; margin-bottom: 4px; }
+  .step p { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .step code { font-size: 11.5px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .pill.get { background: var(--blue-bg); color: var(--blue); }
+  .pill.ok { background: var(--green-bg); color: var(--green); }
+  .pill.warn { background: var(--yellow-bg); color: var(--yellow); }
+  .pill.bad { background: var(--red-bg); color: var(--red); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .stack h3 { margin: 0 0 12px; font-size: 15px; }
+  .stack dl { margin: 0; display: grid; grid-template-columns: 130px 1fr; row-gap: 8px; font-size: 13.5px; }
+  .stack dt { color: var(--muted); }
+  .stack dd { margin: 0; }
+
+  .notes { list-style: none; padding: 0; margin: 0; }
+  .notes li { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 90px 1fr; gap: 12px; font-size: 13.5px; }
+  .notes li:last-child { border-bottom: none; }
+
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 32px; }
+
+  @media (max-width: 900px) {
+    .arch { grid-template-columns: 1fr; }
+    .conn { padding: 8px 0; }
+    .conn svg { transform: rotate(90deg); }
+    .flow, .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Factory Inventory Management System</h1>
+    <p>Architecture overview of a full-stack demo app: a Vue 3 single-page application backed by a FastAPI service that serves in-memory mock data loaded from JSON files. There is no database.</p>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#architecture">System Architecture</a>
+      <a href="#stack">Tech Stack</a>
+      <a href="#flow">Data Flow</a>
+      <a href="#api">API Surface</a>
+      <a href="#notes">Observations</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="overview">
+    <div class="stats">
+      <div class="stat"><div class="n">6</div><div class="l">Routed views (plus 1 unrouted)</div></div>
+      <div class="stat"><div class="n">15</div><div class="l">GET endpoints in <code>main.py</code></div></div>
+      <div class="stat"><div class="n">7</div><div class="l">JSON datasets in <code>server/data/</code></div></div>
+      <div class="stat"><div class="n">4</div><div class="l">Global filters shared across views</div></div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <h2>System Architecture</h2>
+    <p class="sub">Three tiers running locally. The browser calls the API directly; there is no Vite proxy, and the backend allows all origins through CORS.</p>
+    <div class="card">
+      <div class="arch">
+        <div class="tier fe">
+          <h3>Frontend</h3>
+          <div class="meta">Vue 3 SPA - Vite dev server - localhost:3000</div>
+          <div class="box"><b>main.js</b><span>Creates the app and Vue Router (HTML5 history)</span></div>
+          <div class="box"><b>App.vue</b><span>Shell: nav, FilterBar, profile menu, tasks modal, global styles</span></div>
+          <div class="box"><b>views/</b><span>Dashboard, Inventory, Orders, Demand, Spending, Reports</span></div>
+          <div class="box"><b>components/</b><span>FilterBar, detail modals, ProfileMenu, LanguageSwitcher</span></div>
+          <div class="box"><b>composables/</b><span><code>useFilters</code> (singleton filter state), <code>useI18n</code> (en / ja, persisted in localStorage), <code>useAuth</code> (mock user)</span></div>
+          <div class="box"><b>api.js</b><span>Axios client; builds query strings from the filters, skipping any set to "all"</span></div>
+        </div>
+
+        <div class="conn">
+          <svg viewBox="0 0 44 20"><path d="M2 10h36" stroke="#64748b" stroke-width="1.5"/><path d="M34 5l6 5-6 5" fill="none" stroke="#64748b" stroke-width="1.5"/></svg>
+          HTTP / JSON
+        </div>
+
+        <div class="tier be">
+          <h3>Backend</h3>
+          <div class="meta">FastAPI on Uvicorn - localhost:8001</div>
+          <div class="box"><b>main.py</b><span>Every route handler, plus CORS middleware</span></div>
+          <div class="box"><b>Filter helpers</b><span><code>apply_filters()</code> matches warehouse, category, and status; <code>filter_by_month()</code> matches a month or a quarter via <code>QUARTER_MAP</code></span></div>
+          <div class="box"><b>Pydantic models</b><span>InventoryItem, Order, DemandForecast, BacklogItem, PurchaseOrder, used as <code>response_model</code></span></div>
+          <div class="box"><b>Aggregations</b><span>Dashboard summary, quarterly reports, and monthly trends are computed on each request</span></div>
+          <div class="box"><b>/docs</b><span>Auto-generated Swagger UI</span></div>
+        </div>
+
+        <div class="conn">
+          <svg viewBox="0 0 44 20"><path d="M2 10h36" stroke="#64748b" stroke-width="1.5"/><path d="M34 5l6 5-6 5" fill="none" stroke="#64748b" stroke-width="1.5"/></svg>
+          import at startup
+        </div>
+
+        <div class="tier data">
+          <h3>Data</h3>
+          <div class="meta">In-memory Python lists - loaded once by mock_data.py</div>
+          <div class="box"><b>inventory.json</b><span>32 items: SKU, warehouse, quantity, reorder point, unit cost</span></div>
+          <div class="box"><b>orders.json</b><span>250 orders with order_date, status, total_value</span></div>
+          <div class="box"><b>demand_forecasts.json</b><span>9 forecasts</span></div>
+          <div class="box"><b>backlog_items.json</b><span>4 backlog items</span></div>
+          <div class="box"><b>spending.json</b><span>Summary, monthly, and category breakdowns</span></div>
+          <div class="box"><b>transactions.json</b><span>56 recent transactions</span></div>
+          <div class="box"><b>purchase_orders.json</b><span>Empty array; only used to flag backlog items</span></div>
+          <div class="box"><b>generate_data.py</b><span>Offline script that regenerates the sample data</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <h2>Tech Stack</h2>
+    <p class="sub">A deliberately small set of dependencies. Charts are hand-built SVG, and layouts use CSS Grid with no UI framework.</p>
+    <div class="grid2">
+      <div class="card stack">
+        <h3>Client</h3>
+        <dl>
+          <dt>Framework</dt><dd>Vue 3.4 (Composition API)</dd>
+          <dt>Routing</dt><dd>vue-router 4</dd>
+          <dt>HTTP</dt><dd>axios 1.6</dd>
+          <dt>Build / dev</dt><dd>Vite 8 with @vitejs/plugin-vue 6</dd>
+          <dt>Runtime</dt><dd>Node ^20.19 or &gt;=22.12</dd>
+          <dt>State</dt><dd>Module-level refs in composables (no Pinia or Vuex)</dd>
+          <dt>Charts</dt><dd>Custom inline SVG</dd>
+          <dt>i18n</dt><dd>Custom <code>useI18n</code>: English and Japanese, with USD / JPY currency</dd>
+        </dl>
+      </div>
+      <div class="card stack">
+        <h3>Server</h3>
+        <dl>
+          <dt>Language</dt><dd>Python &gt;=3.11</dd>
+          <dt>Framework</dt><dd>FastAPI &gt;=0.110</dd>
+          <dt>ASGI server</dt><dd>Uvicorn</dd>
+          <dt>Validation</dt><dd>Pydantic v2</dd>
+          <dt>Package mgr</dt><dd>uv (<code>pyproject.toml</code>)</dd>
+          <dt>Persistence</dt><dd>None; JSON files are read into memory once</dd>
+          <dt>Testing</dt><dd>pytest, FastAPI TestClient, httpx, pytest-cov</dd>
+          <dt>Tests</dt><dd><code>tests/backend/</code>: dashboard, inventory, misc endpoints</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="flow">
+    <h2>Data Flow</h2>
+    <p class="sub">What happens when a user changes a filter, such as setting Warehouse to "San Francisco" on the Dashboard.</p>
+    <div class="flow">
+      <div class="step"><b>Filter change</b><p><code>FilterBar</code> updates a shared ref in <code>useFilters</code>. Every view sees the same state.</p></div>
+      <div class="step"><b>View reacts</b><p>The view watches the filter refs and calls <code>getCurrentFilters()</code>, which maps period to <code>month</code>.</p></div>
+      <div class="step"><b>API request</b><p><code>api.js</code> drops any filter set to "all" and sends a GET with query params.</p></div>
+      <div class="step"><b>Server filters</b><p>FastAPI runs <code>apply_filters</code> and <code>filter_by_month</code> over the in-memory lists.</p></div>
+      <div class="step"><b>Validate / aggregate</b><p>Results pass through a Pydantic <code>response_model</code>, or are aggregated (summary, reports).</p></div>
+      <div class="step"><b>Render</b><p>The JSON lands in refs (<code>allOrders</code>, <code>inventoryItems</code>). Computed properties derive KPIs and charts.</p></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <table>
+        <thead><tr><th>Filter</th><th>UI state</th><th>Query param</th><th>Applies to</th></tr></thead>
+        <tbody>
+          <tr><td>Time Period</td><td><code>selectedPeriod</code></td><td><code>month</code> (e.g. <code>2025-03</code> or <code>Q1-2025</code>)</td><td>Orders, dashboard summary (orders only)</td></tr>
+          <tr><td>Warehouse</td><td><code>selectedLocation</code></td><td><code>warehouse</code></td><td>Inventory, orders, dashboard</td></tr>
+          <tr><td>Category</td><td><code>selectedCategory</code></td><td><code>category</code> (case-insensitive)</td><td>Inventory, orders, dashboard</td></tr>
+          <tr><td>Order Status</td><td><code>selectedStatus</code></td><td><code>status</code> (case-insensitive)</td><td>Orders, dashboard</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="api">
+    <h2>API Surface</h2>
+    <p class="sub">All endpoints are under <code>/api</code> on port 8001.</p>
+    <div class="card">
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Filters</th><th>Consumer</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill get">GET</span></td><td><code>/api/inventory</code>, <code>/{id}</code></td><td>warehouse, category</td><td>Inventory, Dashboard</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td><span class="pill get">GET</span></td><td><code>/api/orders</code>, <code>/{id}</code></td><td>warehouse, category, status, month</td><td>Orders, Dashboard</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td><span class="pill get">GET</span></td><td><code>/api/dashboard/summary</code></td><td>all four</td><td>Dashboard</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td><span class="pill get">GET</span></td><td><code>/api/demand</code></td><td>none</td><td>Demand</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td><span class="pill get">GET</span></td><td><code>/api/backlog</code></td><td>none</td><td>Dashboard</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td><span class="pill get">GET</span></td><td><code>/api/spending/{summary|monthly|categories|transactions}</code></td><td>none</td><td>Spending</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td><span class="pill get">GET</span></td><td><code>/api/reports/{quarterly|monthly-trends}</code></td><td>none</td><td>Reports</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td>GET / POST / PATCH / DELETE</td><td><code>/api/tasks</code></td><td>-</td><td>App.vue (tasks modal)</td><td><span class="pill bad">Missing on server</span></td></tr>
+          <tr><td>GET / POST</td><td><code>/api/purchase-orders</code></td><td>-</td><td><code>api.js</code></td><td><span class="pill bad">Missing on server</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="notes">
+    <h2>Observations</h2>
+    <p class="sub">Things noticed while reading the code that are worth knowing before you change it.</p>
+    <div class="card">
+      <ul class="notes">
+        <li><span><span class="pill bad">Gap</span></span><span><code>api.js</code> calls <code>/api/tasks</code> and <code>/api/purchase-orders</code>, but <code>main.py</code> defines neither. The models (<code>PurchaseOrder</code>, <code>CreatePurchaseOrderRequest</code>) exist without routes, so these calls return 404.</span></li>
+        <li><span><span class="pill warn">Unrouted</span></span><span><code>views/Backlog.vue</code> exists but is not registered in the router in <code>main.js</code>.</span></li>
+        <li><span><span class="pill warn">Matching</span></span><span><code>filter_by_month</code> uses substring matching on <code>order_date</code> (<code>month in date</code>), and quarters are hard-coded for 2025 in both <code>QUARTER_MAP</code> and the quarterly report.</span></li>
+        <li><span><span class="pill warn">Scope</span></span><span>The dashboard's <code>total_backlog_items</code> ignores filters, and inventory has no time dimension, so the month filter doesn't apply to it.</span></li>
+        <li><span><span class="pill get">State</span></span><span>Data is mutable in-memory Python lists. Any future write endpoints would lose their changes when the server restarts.</span></li>
+        <li><span><span class="pill get">Config</span></span><span>The API base URL is hard-coded in <code>api.js</code> (<code>http://localhost:8001/api</code>), and CORS allows <code>*</code>. That's fine for a local demo but not for deployment.</span></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>Generated from the source in this repository - client/, server/, tests/</footer>
+</body>
+</html>

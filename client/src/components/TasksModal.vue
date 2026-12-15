@@ -391,9 +391,23 @@ label {
   border-color: #667eea;
 }
 
+/*
+ * Custom chevron: appearance:none removes the native arrow (which collided
+ * with the border and sat at an inconsistent inset from the text), and
+ * --select-chevron (defined in App.vue, swapped per theme) is positioned at
+ * the same 12px inset as the left text padding. padding-right is widened so
+ * long option text (priority labels) never runs under the icon.
+ */
 .task-select {
+  appearance: none;
+  -webkit-appearance: none;
   cursor: pointer;
-  background: white;
+  padding-right: 36px;
+  background-color: var(--color-surface);
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
 }
 
 .task-add-btn {
