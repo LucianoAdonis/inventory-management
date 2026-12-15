@@ -101,7 +101,8 @@ export default {
       unitPrice: '単価',
       totalValue: '総価値',
       location: '場所',
-      status: 'ステータス'
+      status: 'ステータス',
+      lastUpdated: '最終更新'
     }
   },
 
@@ -436,6 +437,7 @@ export default {
     search: '検索',
     filter: 'フィルター',
     export: 'エクスポート',
+    exportCsv: 'CSV出力',
     items: '件'
   },
 
