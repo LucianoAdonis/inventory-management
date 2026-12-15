@@ -11,6 +11,7 @@
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">{{ t('inventory.stockLevels') }} ({{ filteredItems.length }} {{ t('inventory.skus') }})</h3>
+          <div class="header-actions">
           <div class="search-box">
             <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
               <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
@@ -31,6 +32,18 @@
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
               </svg>
             </button>
+          </div>
+          <button
+            type="button"
+            class="export-btn"
+            :disabled="filteredItems.length === 0"
+            @click="exportCsv"
+          >
+            <svg class="export-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 3v10M6 9l4 4 4-4M4 16h12" />
+            </svg>
+            {{ t('common.exportCsv') }}
+          </button>
           </div>
         </div>
         <div class="table-container">
@@ -89,6 +102,7 @@ import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
 import InventoryDetailModal from '../components/InventoryDetailModal.vue'
+import { downloadCsv, csvFilename } from '../utils/csv'
 
 export default {
   name: 'Inventory',
@@ -203,8 +217,32 @@ export default {
 
     onMounted(loadInventory)
 
+    // Exports exactly the rows on screen (global filters + search) with raw values,
+    // so numbers stay numeric in spreadsheets; only headers and status follow the locale
+    const exportCsv = () => {
+      const columns = [
+        { header: t('inventory.table.sku'), key: 'sku' },
+        { header: t('inventory.table.itemName'), key: 'name' },
+        { header: t('inventory.table.category'), key: 'category' },
+        { header: t('inventory.table.warehouse'), key: 'warehouse' },
+        { header: t('inventory.table.location'), key: 'location' },
+        { header: t('inventory.table.quantityOnHand'), key: 'quantity_on_hand' },
+        { header: t('inventory.table.reorderPoint'), key: 'reorder_point' },
+        { header: t('inventory.table.unitCost'), key: 'unit_cost' },
+        {
+          header: t('inventory.table.totalValue'),
+          value: (item) => Math.round(item.quantity_on_hand * item.unit_cost * 100) / 100
+        },
+        { header: t('inventory.table.status'), value: getStockStatus },
+        { header: t('inventory.table.lastUpdated'), key: 'last_updated' }
+      ]
+      const filename = csvFilename('inventory', [selectedLocation.value, selectedCategory.value])
+      downloadCsv(filename, filteredItems.value, columns)
+    }
+
     return {
       t,
+      exportCsv,
       loading,
       error,
       items,
@@ -335,5 +373,42 @@ export default {
 
 .clickable-row:hover {
   background: #eff6ff !important;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.export-btn:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+.export-btn:disabled {
+  color: var(--color-subtle);
+  cursor: not-allowed;
+}
+
+.export-icon {
+  width: 16px;
+  height: 16px;
 }
 </style>

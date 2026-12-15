@@ -101,7 +101,8 @@ export default {
       unitPrice: 'Unit Price',
       totalValue: 'Total Value',
       location: 'Location',
-      status: 'Status'
+      status: 'Status',
+      lastUpdated: 'Last Updated'
     }
   },
 
@@ -436,6 +437,7 @@ export default {
     search: 'Search',
     filter: 'Filter',
     export: 'Export',
+    exportCsv: 'Export CSV',
     items: 'items'
   }
 }
