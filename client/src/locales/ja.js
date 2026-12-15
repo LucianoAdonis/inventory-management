@@ -6,8 +6,12 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
+    reports: 'レポート',
     companyName: '触媒コンポーネンツ',
-    subtitle: '在庫管理システム'
+    subtitle: '在庫管理システム',
+    openMenu: 'ナビゲーションメニューを開く',
+    closeMenu: 'ナビゲーションメニューを閉じる'
   },
 
   // Dashboard
@@ -112,6 +116,8 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submittedOrders: '送信済み注文',
+    noSubmittedOrders: '送信済みの補充注文はまだありません。',
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -124,6 +130,7 @@ export default {
       value: '価格',
       totalValue: '合計金額',
       status: 'ステータス',
+      leadTime: 'リードタイム',
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
     }
@@ -188,6 +195,48 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '需要予測による不足を確認し、予算内で補充注文を送信します',
+    filtersNote: 'おすすめ内容は全倉庫・全カテゴリを対象としており、上部のフィルターはこのページには適用されません。',
+    budget: '補充予算',
+    budgetSliderLabel: '補充予算',
+    stats: {
+      budget: '予算',
+      selectedTotal: '選択合計',
+      remaining: '残額',
+      itemsSelected: '選択品目数'
+    },
+    overBudgetWarning: '選択した品目が予算を超えています。品目を削除するか予算を増やしてください。',
+    candidatesTitle: '補充候補',
+    selectAll: 'すべての候補を選択',
+    summaryLine: '{count}品目・予算{budget}中{selected}',
+    resetToRecommendation: 'おすすめに戻す',
+    table: {
+      sku: 'SKU',
+      item: '品目',
+      category: 'カテゴリ',
+      stock: '在庫',
+      forecast: '予測需要',
+      orderQty: '発注数量',
+      unitCost: '単価',
+      lineCost: '小計',
+      leadTime: 'リードタイム'
+    },
+    leadTimeDays: '{count}日',
+    recommended: 'おすすめ',
+    selectItem: '{name}を選択',
+    placeOrder: '発注する',
+    placingOrder: '発注中...',
+    genericError: '発注に失敗しました。もう一度お試しください。',
+    orderPlaced: '注文{orderNumber}が正常に送信されました',
+    orderTotal: '合計: {total}',
+    expectedDelivery: '予定配達日: {date}',
+    viewInOrders: '注文で確認',
+    empty: '現在補充候補はありません。現在の在庫で予測需要をカバーできています。'
+  },
+
   // Filters
   filters: {
     timePeriod: '期間',
@@ -204,6 +253,7 @@ export default {
     shipped: '出荷済み',
     processing: '処理中',
     backordered: 'バックオーダー',
+    submitted: '送信済み',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
     adequate: '適量'
@@ -309,6 +359,14 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Theme toggle
+  theme: {
+    label: 'テーマ',
+    light: 'ライト',
+    dark: 'ダーク',
+    system: 'システム'
   },
 
   // Common

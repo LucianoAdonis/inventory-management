@@ -4,6 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Factory Inventory Management System</title>
+  <script>
+    // No-flash theme bootstrap: set data-theme on <html> before Vue mounts,
+    // so the first paint already matches the user's saved/system preference
+    // instead of flashing light mode and then switching. Must stay in sync
+    // with the 'app-theme' key and resolution logic in useTheme.js.
+    (function () {
+      var theme = 'light';
+      try {
+        var stored = localStorage.getItem('app-theme');
+        var wantsDark;
+        if (stored === 'dark' || stored === 'light') {
+          wantsDark = stored === 'dark';
+        } else {
+          // No valid stored preference (or storage threw) -> follow system.
+          wantsDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+        theme = wantsDark ? 'dark' : 'light';
+      } catch (e) {
+        // localStorage/matchMedia unavailable (e.g. sandboxed iframe) -> light.
+        theme = 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
 </head>
 <body>
   <div id="app"></div>
