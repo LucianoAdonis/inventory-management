@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Annotated, List, Literal, Optional
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -117,11 +117,29 @@ class PurchaseOrder(BaseModel):
 
 class CreatePurchaseOrderRequest(BaseModel):
     backlog_item_id: str
-    supplier_name: str
-    quantity: int
-    unit_cost: float
+    supplier_name: str = Field(min_length=1)
+    quantity: int = Field(gt=0)
+    unit_cost: float = Field(ge=0)
     expected_delivery_date: str
     notes: Optional[str] = None
+
+    @field_validator('supplier_name')
+    @classmethod
+    def supplier_name_not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError('supplier_name must not be blank')
+        return value
+
+    @field_validator('expected_delivery_date')
+    @classmethod
+    def expected_delivery_date_is_iso(cls, value: str) -> str:
+        # Accept a plain date (YYYY-MM-DD) or a full ISO 8601 datetime
+        try:
+            datetime.fromisoformat(value)
+        except ValueError:
+            raise ValueError('expected_delivery_date must be an ISO 8601 date (YYYY-MM-DD)')
+        return value
 
 class RestockCandidate(BaseModel):
     sku: str
@@ -212,6 +230,10 @@ restock_order_counter = 0
 # decides whether to call the API by looking a task id up in that mock list).
 tasks: list = []
 task_counter = 0
+
+# Purchase orders are appended to the list loaded from purchase_orders.json, so GET /api/backlog
+# sees them; the counter starts past any seeded entries to keep generated ids unique
+purchase_order_counter = len(purchase_orders)
 
 def build_restock_candidates() -> list:
     """Rank forecast items by unmet demand (forecast minus stock on hand), largest first"""
@@ -524,6 +546,42 @@ def create_restock_order(request: CreateRestockOrderRequest):
     }
     restock_orders.append(order)
     return order
+
+@app.post("/api/purchase-orders", response_model=PurchaseOrder, status_code=201)
+def create_purchase_order(request: CreatePurchaseOrderRequest):
+    """Create a purchase order for a backlog item; each backlog item can have at most one"""
+    global purchase_order_counter
+
+    if not any(item['id'] == request.backlog_item_id for item in backlog_items):
+        raise HTTPException(status_code=404, detail=f"Backlog item {request.backlog_item_id} not found")
+    if any(po['backlog_item_id'] == request.backlog_item_id for po in purchase_orders):
+        raise HTTPException(
+            status_code=409,
+            detail=f"Backlog item {request.backlog_item_id} already has a purchase order"
+        )
+
+    purchase_order_counter += 1
+    purchase_order = {
+        'id': f"PO-{purchase_order_counter}",
+        'backlog_item_id': request.backlog_item_id,
+        'supplier_name': request.supplier_name,
+        'quantity': request.quantity,
+        'unit_cost': request.unit_cost,
+        'expected_delivery_date': request.expected_delivery_date,
+        'status': 'Pending',
+        'created_date': datetime.now().replace(microsecond=0).isoformat(),
+        'notes': request.notes,
+    }
+    purchase_orders.append(purchase_order)
+    return purchase_order
+
+@app.get("/api/purchase-orders/{backlog_item_id}", response_model=PurchaseOrder)
+def get_purchase_order_by_backlog_item(backlog_item_id: str):
+    """Get the purchase order for a backlog item (keyed by backlog item id, not PO id)"""
+    purchase_order = next((po for po in purchase_orders if po['backlog_item_id'] == backlog_item_id), None)
+    if purchase_order is None:
+        raise HTTPException(status_code=404, detail=f"Purchase order for backlog item {backlog_item_id} not found")
+    return purchase_order
 
 if __name__ == "__main__":
     import os
