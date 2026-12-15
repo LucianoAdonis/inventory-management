@@ -439,5 +439,64 @@ export default {
     export: 'Export',
     exportCsv: 'Export CSV',
     items: 'items'
+  },
+
+  // Purchase Order modal (create/view, launched from the Dashboard backlog table)
+  purchaseOrder: {
+    actions: 'Actions',
+    createButton: 'Create PO',
+    viewButton: 'View PO',
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order Details',
+    close: 'Close',
+    units: 'units',
+    itemSummary: {
+      itemName: 'Item',
+      sku: 'SKU',
+      quantityNeeded: 'Quantity Needed',
+      quantityAvailable: 'Quantity Available',
+      shortage: 'Shortage'
+    },
+    form: {
+      supplierName: 'Supplier Name',
+      supplierNamePlaceholder: 'Enter supplier name...',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      expectedDeliveryDate: 'Expected Delivery Date',
+      notes: 'Notes',
+      notesPlaceholder: 'Optional notes...',
+      total: 'Total',
+      submit: 'Create Purchase Order',
+      submitting: 'Creating...',
+      cancel: 'Cancel'
+    },
+    errors: {
+      supplierNameRequired: 'Supplier name is required.',
+      quantityMin: 'Quantity must be at least 1.',
+      unitCostMin: 'Unit cost cannot be negative.',
+      expectedDeliveryDateRequired: 'Expected delivery date is required.',
+      expectedDeliveryDatePast: 'Expected delivery date cannot be in the past.',
+      generic: 'Failed to create purchase order. Please try again.'
+    },
+    details: {
+      status: 'Status',
+      supplier: 'Supplier',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      totalCost: 'Total Cost',
+      expectedDelivery: 'Expected Delivery',
+      createdDate: 'Created Date',
+      notes: 'Notes',
+      noNotes: 'No notes provided.',
+      loading: 'Loading purchase order...',
+      loadError: 'Failed to load purchase order.'
+    },
+    status: {
+      pending: 'Pending',
+      approved: 'Approved',
+      shipped: 'Shipped',
+      received: 'Received',
+      cancelled: 'Cancelled'
+    }
   }
 }

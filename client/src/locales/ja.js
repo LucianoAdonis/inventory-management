@@ -441,6 +441,65 @@ export default {
     items: '件'
   },
 
+  // Purchase Order modal (create/view, launched from the Dashboard backlog table)
+  purchaseOrder: {
+    actions: '操作',
+    createButton: '発注作成',
+    viewButton: '発注を表示',
+    createTitle: '発注書を作成',
+    viewTitle: '発注書の詳細',
+    close: '閉じる',
+    units: '個',
+    itemSummary: {
+      itemName: '品目',
+      sku: 'SKU',
+      quantityNeeded: '必要数量',
+      quantityAvailable: '利用可能数量',
+      shortage: '不足数量'
+    },
+    form: {
+      supplierName: 'サプライヤー名',
+      supplierNamePlaceholder: 'サプライヤー名を入力...',
+      quantity: '数量',
+      unitCost: '単価',
+      expectedDeliveryDate: '納品予定日',
+      notes: '備考',
+      notesPlaceholder: '任意の備考...',
+      total: '合計金額',
+      submit: '発注書を作成',
+      submitting: '作成中...',
+      cancel: 'キャンセル'
+    },
+    errors: {
+      supplierNameRequired: 'サプライヤー名を入力してください。',
+      quantityMin: '数量は1以上にしてください。',
+      unitCostMin: '単価は0以上にしてください。',
+      expectedDeliveryDateRequired: '納品予定日を入力してください。',
+      expectedDeliveryDatePast: '納品予定日は本日以降の日付にしてください。',
+      generic: '発注書の作成に失敗しました。もう一度お試しください。'
+    },
+    details: {
+      status: 'ステータス',
+      supplier: 'サプライヤー',
+      quantity: '数量',
+      unitCost: '単価',
+      totalCost: '合計金額',
+      expectedDelivery: '納品予定日',
+      createdDate: '作成日',
+      notes: '備考',
+      noNotes: '備考はありません。',
+      loading: '発注書を読み込み中...',
+      loadError: '発注書の読み込みに失敗しました。'
+    },
+    status: {
+      pending: '保留中',
+      approved: '承認済み',
+      shipped: '出荷済み',
+      received: '受領済み',
+      cancelled: 'キャンセル済み'
+    }
+  },
+
   // Product Names
   productNames: {
     'Single Layer PCB Assembly': '単層PCB組立',

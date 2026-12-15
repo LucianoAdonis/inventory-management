@@ -180,7 +180,7 @@
                   <th>{{ t('dashboard.inventoryShortages.shortage') }}</th>
                   <th>{{ t('dashboard.inventoryShortages.daysDelayed') }}</th>
                   <th>{{ t('dashboard.inventoryShortages.priority') }}</th>
-                  <th>Actions</th>
+                  <th>{{ t('purchaseOrder.actions') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -210,18 +210,18 @@
                   </td>
                   <td>
                     <button
-                      v-if="!item.purchase_order_id"
+                      v-if="!item.has_purchase_order"
                       @click.stop="openPOModal(item)"
                       class="po-button create"
                     >
-                      Create PO
+                      {{ t('purchaseOrder.createButton') }}
                     </button>
                     <button
                       v-else
                       @click.stop="viewPO(item)"
                       class="po-button view"
                     >
-                      View PO
+                      {{ t('purchaseOrder.viewButton') }}
                     </button>
                   </td>
                 </tr>
@@ -290,6 +290,7 @@
       :is-open="showPOModal"
       :backlog-item="selectedBacklogForPO"
       :mode="poModalMode"
+      :inventory-item="selectedPOInventoryItem"
       @close="showPOModal = false"
       @po-created="handlePOCreated"
     />
@@ -304,12 +305,14 @@ import { useI18n } from '../composables/useI18n'
 import { formatCurrency } from '../utils/currency'
 import ProductDetailModal from '../components/ProductDetailModal.vue'
 import BacklogDetailModal from '../components/BacklogDetailModal.vue'
+import PurchaseOrderModal from '../components/PurchaseOrderModal.vue'
 
 export default {
   name: 'Dashboard',
   components: {
     ProductDetailModal,
     BacklogDetailModal,
+    PurchaseOrderModal,
   },
   setup() {
     const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n()
@@ -650,6 +653,13 @@ export default {
       showBacklogModal.value = true
     }
 
+    // Matching inventory item for the backlog item currently open in the PO modal,
+    // used only to prefill the unit cost field when creating a purchase order
+    const selectedPOInventoryItem = computed(() => {
+      if (!selectedBacklogForPO.value) return null
+      return inventoryItems.value.find(i => i.sku === selectedBacklogForPO.value.item_sku) || null
+    })
+
     const openPOModal = (item) => {
       selectedBacklogForPO.value = item
       poModalMode.value = 'create'
@@ -663,10 +673,11 @@ export default {
     }
 
     const handlePOCreated = (poData) => {
-      // Update the backlog item with the new PO ID
+      // Flip the backlog row to "View PO" immediately, without a reload.
+      // GET /api/backlog reports this as has_purchase_order (a boolean), not an id.
       const item = allBacklogItems.value.find(b => b.id === poData.backlog_item_id)
       if (item) {
-        item.purchase_order_id = poData.id
+        item.has_purchase_order = true
         item.purchase_order = poData
       }
       showPOModal.value = false
@@ -717,6 +728,7 @@ export default {
       translateWarehouse,
       showPOModal,
       selectedBacklogForPO,
+      selectedPOInventoryItem,
       poModalMode,
       openPOModal,
       viewPO,
