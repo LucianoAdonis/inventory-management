@@ -526,5 +526,7 @@ def create_restock_order(request: CreateRestockOrderRequest):
     return order
 
 if __name__ == "__main__":
+    import os
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    # PORT lets a second checkout (e.g. a git worktree) run alongside the default server
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8001)))
