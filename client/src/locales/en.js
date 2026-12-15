@@ -7,11 +7,19 @@ export default {
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     restocking: 'Restocking',
+    backlog: 'Backlog',
     reports: 'Reports',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System',
     openMenu: 'Open navigation menu',
-    closeMenu: 'Close navigation menu'
+    closeMenu: 'Close navigation menu',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
+    sections: {
+      operations: 'Operations',
+      planning: 'Planning',
+      finance: 'Finance'
+    }
   },
 
   // Dashboard

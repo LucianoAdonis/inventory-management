@@ -47,7 +47,7 @@
             </thead>
             <tbody>
               <tr v-for="order in restockOrders" :key="order.id">
-                <td><strong>{{ order.order_number }}</strong></td>
+                <td class="order-number-cell"><strong>{{ order.order_number }}</strong></td>
                 <td>
                   <details class="items-details">
                     <summary class="items-summary">
@@ -95,7 +95,7 @@
             </thead>
             <tbody>
               <tr v-for="order in orders" :key="order.id">
-                <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
+                <td class="col-order-number order-number-cell"><strong>{{ order.order_number }}</strong></td>
                 <td class="col-customer">{{ translateCustomerName(order.customer) }}</td>
                 <td class="col-items">
                   <details class="items-details">
@@ -251,9 +251,18 @@ export default {
   width: 100%;
 }
 
-/* Column widths */
+/* Column widths. Widened from 130px so "ORD-2025-0004"-style order numbers
+   fit on one line instead of wrapping (see .order-number-cell below). */
 .col-order-number {
-  width: 130px;
+  width: 150px;
+}
+
+/* Order numbers (e.g. "ORD-2025-0004") must stay on one line in both tables;
+   the All Orders table is table-layout:fixed so this pairs with the widened
+   .col-order-number, and the Submitted Orders table (not fixed-layout) just
+   keeps the column from wrapping the content it's given. */
+.order-number-cell {
+  white-space: nowrap;
 }
 
 .col-customer {

@@ -593,28 +593,34 @@ export default {
 
 .reset-recommendation-btn:hover {
   background: var(--color-canvas);
-  border-color: #cbd5e1;
+  border-color: var(--color-border-strong);
 }
 
 .place-order-btn {
   height: 40px;
   padding: 0 var(--space-6);
-  background: var(--color-ink);
-  color: #ffffff;
+  /* Primary action button: --color-primary/--color-on-primary invert in dark
+     mode (near-black-on-light becomes light-on-dark), so no direction is
+     hard-coded here */
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   border: none;
   border-radius: var(--radius-sm);
   font-size: 0.938rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 
 .place-order-btn:hover:not(:disabled) {
-  background: #1e293b;
+  /* Fading toward the surface behind it reads as "darker" in light mode and
+     "dimmer" in dark mode without hard-coding either direction's shade */
+  opacity: 0.85;
 }
 
 .place-order-btn:disabled {
-  background: #cbd5e1;
+  background: var(--color-border-strong);
+  color: var(--color-subtle);
   cursor: not-allowed;
 }
 
@@ -637,9 +643,9 @@ export default {
 }
 
 .success-banner {
-  background: #d1fae5;
-  border: 1px solid #a7f3d0;
-  color: #065f46;
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  color: var(--color-success-fg);
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-md);
   margin-bottom: var(--space-5);
@@ -656,7 +662,7 @@ export default {
 }
 
 .view-orders-link {
-  color: #065f46;
+  color: var(--color-success-fg);
   font-weight: 600;
   text-decoration: underline;
 }
